@@ -1,12 +1,9 @@
-# scrypted-rknn-yolo11-rk3588
+# Scrypted RKNN YOLO11 RK3588 Patch
 
-Community fork/patch of the Scrypted Rockchip RKNN object detection plugin.
+Community patch for the official Scrypted Rockchip RKNN object detection plugin.
 
-Package/plugin ID:
-
-```text
-@tdalejandro/scrypted-rknn-yolo11
-```
+This repository is not a standalone Scrypted plugin package. It patches an existing
+installed `@scrypted/rknn` plugin in place.
 
 This version targets RK3588 and uses:
 
@@ -51,7 +48,7 @@ The model is included under:
 models/yolo11n_rk3588_optimized.rknn
 ```
 
-The plugin fallback download URL is:
+Reference model URL:
 
 ```text
 https://github.com/tdalejandro/scrypted-rknn-yolo11-rk3588/raw/main/models/yolo11n_rk3588_optimized.rknn
@@ -65,32 +62,11 @@ sha256 f0ef2a43d4e9bc3ac56b9b2da2d02b60a3826887d624b9924da31539b74feeae
 
 Do not publish private camera images, RTSP URLs, Scrypted backups, or credentials.
 
-## Scrypted plugin package
+## Docker Patch Install
 
-This repository can be packaged as an independent Scrypted Python plugin using:
-
-```sh
-./scripts/build-plugin-zip.sh
-```
-
-The generated package layout matches the official Scrypted Python plugin format:
-
-```text
-package.json
-dist/plugin.zip
-README.md
-```
-
-The Scrypted plugin name is:
-
-```text
-Rockchip NPU Object Detection YOLO11
-```
-
-## Docker patch install
-
-This installer does not register a new Scrypted plugin. It patches an existing
-installed `@scrypted/rknn` plugin in place.
+This installer does not register a new Scrypted plugin. It patches the existing
+installed `@scrypted/rknn` plugin in place so Scrypted NVR can keep using the
+normal `@scrypted/rknn` detector.
 
 It will:
 
@@ -119,6 +95,7 @@ The installer creates a backup under the plugin `backups/` directory before patc
 
 ## Notes
 
-This is not an official Scrypted plugin release. Treat it as a community patch/fork for testing on RK3588.
+This is not an official Scrypted plugin release. Treat it as a community patch
+for testing on RK3588.
 
 Review the licenses of Scrypted, Rockchip RKNN tooling, RKNN Model Zoo, and Ultralytics YOLO11 before publishing binaries or trained/exported model artifacts.
