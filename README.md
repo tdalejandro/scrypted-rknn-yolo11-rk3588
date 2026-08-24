@@ -5,7 +5,8 @@ Community patch for the official Scrypted Rockchip RKNN object detection plugin.
 This repository is not a standalone Scrypted plugin package. It patches an existing
 installed `@scrypted/rknn` plugin in place.
 
-This version targets RK3588 and uses:
+This version targets RK3588 only (the plugin refuses to start on other
+Rockchip SoCs, since no model is published for them) and uses:
 
 - `rknn_toolkit_lite2 2.3.2`
 - `librknnrt.so 2.3.2`
@@ -24,10 +25,10 @@ Tested on:
 - RKNN driver `0.9.8`
 - RKNN model version `6`
 
-Observed production log:
+Expected startup log:
 
 ```text
-Using model .../yolo11n_rk3588_optimized.rknn (contenido: YOLO11n 960x544)
+Using model .../yolo11n_rk3588_optimized.rknn (YOLO11n 960x544 static shape)
 RKNN Runtime Information, librknnrt version: 2.3.2
 RKNN Driver Information, version: 0.9.8
 RKNN Model Information, version: 6, toolkit version: 2.3.2
@@ -70,9 +71,13 @@ normal `@scrypted/rknn` detector.
 
 It will:
 
+- verify the sha256 checksum of the bundled model before touching anything
 - back up the current `@scrypted/rknn` plugin files
 - replace the plugin Python files with this YOLO11n version
 - copy `models/yolo11n_rk3588_optimized.rknn` into the plugin `files/` directory
+- refresh the plugin zip so Scrypted cannot revert the patch by re-extracting
+  the original archive (uses `zip` inside the container, with a `python3`
+  fallback)
 
 After installation, restart the existing **Rockchip NPU Object Detection** plugin
 from the Scrypted UI.
@@ -80,7 +85,7 @@ from the Scrypted UI.
 Run from the repository root on the Docker host:
 
 ```sh
-./scripts/install-docker.sh
+sh scripts/install-docker.sh
 ```
 
 Defaults:
@@ -91,7 +96,24 @@ SCRYPTED_RKNN_PLUGIN_DIR=/server/volume/plugins/@scrypted/rknn
 SCRYPTED_RKNN_MODEL=yolo11n_rk3588_optimized.rknn
 ```
 
+Set `SCRYPTED_RKNN_MODEL_SHA256` to pin a custom model checksum, or set it to
+an empty string to skip verification.
+
 The installer creates a backup under the plugin `backups/` directory before patching files.
+
+## Restore / Rollback
+
+To undo the patch and return to the stock `@scrypted/rknn` files, restore the
+backup created during installation:
+
+```sh
+sh scripts/restore-docker.sh
+```
+
+Without arguments it restores the most recent `community-yolo11-install-*`
+backup (pass a backup name to pick a specific one), restores the original
+plugin zip, and removes the YOLO11n model file. Restart the **Rockchip NPU
+Object Detection** plugin from the Scrypted UI afterwards.
 
 ## Notes
 

@@ -1,6 +1,5 @@
 import asyncio
 import concurrent.futures
-import io
 import os
 import platform
 import sys
@@ -74,17 +73,33 @@ def parse_int(value, default, minimum=None, maximum=None):
     return ret
 
 
-class FilteredStderr(io.TextIOBase):
-    ignored_patterns = (
-        'RKNN_QUERY_INPUT_DYNAMIC_RANGE',
-        'RKNN_ERR_MODEL_INVALID',
-        'If it is a static shape RKNN model, please ignore',
-    )
+# Noise emitted by the RKNN runtime when querying dynamic ranges on a
+# static-shape model; harmless per Rockchip, so it is filtered from the logs.
+INIT_LOG_IGNORED_PATTERNS = (
+    'RKNN_QUERY_INPUT_DYNAMIC_RANGE',
+    'RKNN_ERR_MODEL_INVALID',
+    'If it is a static shape RKNN model, please ignore',
+)
 
 
 def init_runtime_quiet(rknn):
+    """Run rknn.init_runtime() while filtering known static-shape warnings.
+
+    The RKNN runtime logs directly to the process stdout/stderr file
+    descriptors, so both are temporarily redirected into a pipe. The pipe is
+    drained on a helper thread while init_runtime() runs, so a chatty runtime
+    can never fill the pipe buffer and deadlock the init call. The captured
+    output is then replayed with the ignored patterns removed.
+    """
     with stderr_filter_lock:
         read_fd, write_fd = os.pipe()
+        chunks = []
+
+        def drain():
+            with os.fdopen(read_fd, 'rb') as reader:
+                chunks.append(reader.read())
+
+        drain_thread = threading.Thread(target=drain, name='rknn-init-log-drain')
         saved_stdout_fd = os.dup(1)
         saved_stderr_fd = os.dup(2)
         sys.stdout.flush()
@@ -92,6 +107,7 @@ def init_runtime_quiet(rknn):
         os.dup2(write_fd, 1)
         os.dup2(write_fd, 2)
         os.close(write_fd)
+        drain_thread.start()
         try:
             ret = rknn.init_runtime()
         finally:
@@ -101,11 +117,13 @@ def init_runtime_quiet(rknn):
             os.dup2(saved_stderr_fd, 2)
             os.close(saved_stdout_fd)
             os.close(saved_stderr_fd)
-            with os.fdopen(read_fd, 'rb') as reader:
-                captured = reader.read().decode(errors='replace').splitlines()
+            # stdout/stderr no longer reference the pipe, so the drain thread
+            # sees EOF and finishes.
+            drain_thread.join()
 
+        captured = b''.join(chunks).decode(errors='replace').splitlines()
         for line in captured:
-            if not any(pattern in line for pattern in FilteredStderr.ignored_patterns):
+            if not any(pattern in line for pattern in INIT_LOG_IGNORED_PATTERNS):
                 print(line)
         return ret
 
@@ -120,6 +138,10 @@ class RKNNPlugin(PredictPlugin, DeviceProvider):
     def __init__(self, nativeId=None):
         super().__init__(nativeId)
         self.cpu = ensure_compatibility_and_get_cpu()
+        if self.cpu != 'rk3588':
+            raise RuntimeError(
+                'This community YOLO11n patch only ships an RK3588 model, but detected {}. '
+                'Restore the original @scrypted/rknn plugin for other Rockchip SoCs.'.format(self.cpu))
         self.modelName = 'yolo11n'
 
         self.rknn_runtimes = {}
@@ -137,7 +159,7 @@ class RKNNPlugin(PredictPlugin, DeviceProvider):
         model_download = model_download_tmpl.format(self.modelName, self.cpu)
         model_file = os.path.basename(model_download)
         model_path = self.downloadFile(model_download, model_file)
-        print('Using model {} (contenido: YOLO11n 960x544)'.format(model_path))
+        print('Using model {} (YOLO11n {}x{} static shape)'.format(model_path, IMG_SIZE[0], IMG_SIZE[1]))
 
         test_rknn = RKNNLite(verbose=rknn_verbose)
         ret = test_rknn.load_rknn(model_path)
@@ -191,7 +213,7 @@ class RKNNPlugin(PredictPlugin, DeviceProvider):
             traceback.print_exc()
             raise
 
-    def get_input_details(self) -> Tuple[int]:
+    def get_input_details(self) -> Tuple[int, int, int]:
         return (IMG_SIZE[0], IMG_SIZE[1], 3)
 
     def get_input_size(self) -> Tuple[int, int]:

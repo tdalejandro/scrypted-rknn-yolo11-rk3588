@@ -10,6 +10,10 @@ NMS_THRESH = 0.45
 
 IMG_SIZE = (960, 544)  # (width, height), YOLO11n 16:9 static shape
 
+# The detection heads run at strides 8/16/32, so both dimensions must be
+# multiples of 32 for the grid/stride math below to be exact.
+assert IMG_SIZE[0] % 32 == 0 and IMG_SIZE[1] % 32 == 0, 'IMG_SIZE must be a multiple of 32'
+
 CLASSES = ("person", "bicycle", "car","motorbike ","aeroplane ","bus ","train","truck ","boat","traffic light",
            "fire hydrant","stop sign ","parking meter","bench","bird","cat","dog ","horse ","sheep","cow","elephant",
            "bear","zebra ","giraffe","backpack","umbrella","handbag","tie","suitcase","frisbee","skis","snowboard","sports ball","kite",
@@ -92,7 +96,10 @@ def box_process(position):
     col = col.reshape(1, 1, grid_h, grid_w)
     row = row.reshape(1, 1, grid_h, grid_w)
     grid = np.concatenate((col, row), axis=1)
-    stride = np.array([IMG_SIZE[1]//grid_h, IMG_SIZE[0]//grid_w]).reshape(1,2,1,1)
+    # (x, y) order to match the grid channels; YOLO strides are uniform
+    # (8/16/32) so both entries are equal per branch, but keep the axes
+    # explicit so non-uniform shapes cannot silently mis-scale.
+    stride = np.array([IMG_SIZE[0]//grid_w, IMG_SIZE[1]//grid_h]).reshape(1,2,1,1)
 
     if position.shape[1]==4:
         box_xy  = grid +0.5 -position[:,0:2,:,:]
@@ -108,10 +115,10 @@ def box_process(position):
 
 def post_process(input_data):
     boxes, scores, classes_conf = [], [], []
-    defualt_branch=3
-    pair_per_branch = len(input_data)//defualt_branch
-    # Python 忽略 score_sum 输出
-    for i in range(defualt_branch):
+    default_branch=3
+    pair_per_branch = len(input_data)//default_branch
+    # the score_sum output (if present) is ignored in the Python implementation
+    for i in range(default_branch):
         boxes.append(box_process(input_data[pair_per_branch*i]))
         classes_conf.append(input_data[pair_per_branch*i+1])
         scores.append(np.ones_like(input_data[pair_per_branch*i+1][:,:1,:,:], dtype=np.float32))
