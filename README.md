@@ -17,8 +17,9 @@ Rockchip SoCs, since no model is published for them) and uses:
 - a sha256-verified `librknnrt.so`, kept in the plugin volume so it is not
   downloaded again every time the container is recreated
 - post-processing that thresholds the class scores before the DFL box decode,
-  like the RKNN Model Zoo C++ demo does (~17 ms -> ~0.3-1.4 ms per frame on an
-  RK3588, same detections)
+  like the RKNN Model Zoo C++ demo does: same detections, and the plugin's CPU
+  time per detection measured in production on an RK3588 went from ~9.4 ms to
+  ~1-2 ms
 
 ## Status
 

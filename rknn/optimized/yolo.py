@@ -91,9 +91,12 @@ def post_process(input_data):
     """Threshold the class scores first, then decode only the surviving cells.
 
     The rknn_model_zoo code this was adapted from decodes every cell (10710 at
-    960x544) and thresholds afterwards: ~17 ms per frame on an RK3588 even for
-    an empty scene. Thresholding first returns the same detections in ~0.3-1.4 ms
-    (tests/test_post_process.py checks it against the reference implementation).
+    960x544) and thresholds afterwards, which costs the same for an empty scene
+    as for a busy one. Thresholding first returns the same detections
+    (tests/test_post_process.py checks it against the reference implementation)
+    and took the plugin's CPU time per detection, measured in production on an
+    RK3588, from ~9.4 ms to ~1-2 ms. The test's own timing (~17 ms -> ~0.3-1.4 ms)
+    overstates the absolute numbers when it runs on a little core.
 
     The score_sum output (if present) is not used as a pre-filter: it is
     quantized on its own scale, so it is not guaranteed to be >= the max class
