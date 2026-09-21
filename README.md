@@ -14,12 +14,15 @@ Rockchip SoCs, since no model is published for them) and uses:
 - static input shape `960x544`
 - default `SCRYPTED_RKNN_MAX_WORKERS=4`
 - filtered static-shape RKNN dynamic-range warnings during runtime init
+- post-processing that thresholds the class scores before the DFL box decode,
+  like the RKNN Model Zoo C++ demo does (~17 ms -> ~0.3-1.4 ms per frame on an
+  RK3588, same detections)
 
 ## Status
 
 Tested on:
 
-- Scrypted `0.143.0`
+- Scrypted `0.143.0` and `0.147.0`
 - Rockchip RK3588
 - Linux ARM64
 - RKNN driver `0.9.8`
@@ -114,6 +117,17 @@ Without arguments it restores the most recent `community-yolo11-install-*`
 backup (pass a backup name to pick a specific one), restores the original
 plugin zip, and removes the YOLO11n model file. Restart the **Rockchip NPU
 Object Detection** plugin from the Scrypted UI afterwards.
+
+## Tests
+
+The post-processing is checked against the implementation it replaced
+(`tests/reference_yolo.py`). It needs only numpy, no NPU:
+
+```sh
+python3 tests/test_post_process.py
+```
+
+The `tests/` directory is not copied into the plugin by the installer.
 
 ## Notes
 

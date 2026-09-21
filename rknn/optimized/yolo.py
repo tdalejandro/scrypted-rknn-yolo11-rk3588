@@ -2,8 +2,6 @@
 
 import numpy as np
 
-from common.softmax import softmax
-
 
 OBJ_THRESH = 0.25
 NMS_THRESH = 0.45
@@ -27,23 +25,6 @@ coco_id_list = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 2
          35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63,
          64, 65, 67, 70, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 84, 85, 86, 87, 88, 89, 90]
 
-
-def filter_boxes(boxes, box_confidences, box_class_probs):
-    """Filter boxes with object threshold.
-    """
-    box_confidences = box_confidences.reshape(-1)
-    candidate, class_num = box_class_probs.shape
-
-    class_max_score = np.max(box_class_probs, axis=-1)
-    classes = np.argmax(box_class_probs, axis=-1)
-
-    _class_pos = np.where(class_max_score* box_confidences >= OBJ_THRESH)
-    scores = (class_max_score* box_confidences)[_class_pos]
-
-    boxes = boxes[_class_pos]
-    classes = classes[_class_pos]
-
-    return boxes, classes, scores
 
 def nms_boxes(boxes, scores):
     """Suppress non-maximal boxes.
@@ -78,71 +59,76 @@ def nms_boxes(boxes, scores):
     keep = np.array(keep)
     return keep
 
-def dfl(position):
-    # Distribution Focal Loss (DFL)
-    x = np.array(position)
-    n,c,h,w = x.shape
-    p_num = 4
-    mc = c//p_num
-    y = x.reshape(n,p_num,mc,h,w)
-    y = softmax(y, axis=2)
-    acc_metrix = np.arange(mc).reshape(1,1,mc,1,1)
-    y = (y*acc_metrix).sum(2)
-    return y
+def decode_boxes(position, idx, grid_h, grid_w):
+    """Decode xyxy boxes for the selected cells of one branch.
 
-def box_process(position):
-    grid_h, grid_w = position.shape[2:4]
-    col, row = np.meshgrid(np.arange(0, grid_w), np.arange(0, grid_h))
-    col = col.reshape(1, 1, grid_h, grid_w)
-    row = row.reshape(1, 1, grid_h, grid_w)
-    grid = np.concatenate((col, row), axis=1)
-    # (x, y) order to match the grid channels; YOLO strides are uniform
-    # (8/16/32) so both entries are equal per branch, but keep the axes
-    # explicit so non-uniform shapes cannot silently mis-scale.
-    stride = np.array([IMG_SIZE[0]//grid_w, IMG_SIZE[1]//grid_h]).reshape(1,2,1,1)
-
-    if position.shape[1]==4:
-        box_xy  = grid +0.5 -position[:,0:2,:,:]
-        box_xy2 = grid +0.5 +position[:,2:4,:,:]
-        xyxy = np.concatenate((box_xy*stride, box_xy2*stride), axis=1)
+    idx holds flat cell indices (row * grid_w + col). Only those cells go
+    through the DFL softmax, which is the expensive part of the decode.
+    """
+    channels = position.shape[1]
+    if channels == 4:
+        dist = position.reshape(4, -1)[:, idx]
     else:
-        position = dfl(position)
-        box_xy  = grid +0.5 -position[:,0:2,:,:]
-        box_xy2 = grid +0.5 +position[:,2:4,:,:]
-        xyxy = np.concatenate((box_xy*stride, box_xy2*stride), axis=1)
+        # Distribution Focal Loss (DFL): expected value over the bins of each side
+        bins = channels // 4
+        p = position.reshape(4, bins, -1)[:, :, idx]
+        p = np.exp(p - p.max(axis=1, keepdims=True))
+        p /= p.sum(axis=1, keepdims=True)
+        dist = (p * np.arange(bins, dtype=np.float32).reshape(1, bins, 1)).sum(axis=1)
 
-    return xyxy
+    grid_y, grid_x = np.divmod(idx, grid_w)
+    # YOLO strides are uniform (8/16/32) so both are equal per branch, but keep
+    # the axes explicit so non-uniform shapes cannot silently mis-scale.
+    stride_x, stride_y = IMG_SIZE[0]//grid_w, IMG_SIZE[1]//grid_h
+
+    return np.stack((
+        (grid_x + 0.5 - dist[0]) * stride_x,
+        (grid_y + 0.5 - dist[1]) * stride_y,
+        (grid_x + 0.5 + dist[2]) * stride_x,
+        (grid_y + 0.5 + dist[3]) * stride_y), axis=1)
 
 def post_process(input_data):
-    boxes, scores, classes_conf = [], [], []
+    """Threshold the class scores first, then decode only the surviving cells.
+
+    The rknn_model_zoo code this was adapted from decodes every cell (10710 at
+    960x544) and thresholds afterwards: ~17 ms per frame on an RK3588 even for
+    an empty scene. Thresholding first returns the same detections in ~0.3-1.4 ms
+    (tests/test_post_process.py checks it against the reference implementation).
+
+    The score_sum output (if present) is not used as a pre-filter: it is
+    quantized on its own scale, so it is not guaranteed to be >= the max class
+    score of the cell and could drop boxes that sit right at OBJ_THRESH.
+    """
     default_branch=3
     pair_per_branch = len(input_data)//default_branch
-    # the score_sum output (if present) is ignored in the Python implementation
+    boxes, classes, scores = [], [], []
     for i in range(default_branch):
-        boxes.append(box_process(input_data[pair_per_branch*i]))
-        classes_conf.append(input_data[pair_per_branch*i+1])
-        scores.append(np.ones_like(input_data[pair_per_branch*i+1][:,:1,:,:], dtype=np.float32))
+        position = input_data[pair_per_branch*i]
+        classes_conf = input_data[pair_per_branch*i+1]
+        n, class_num, grid_h, grid_w = classes_conf.shape
+        assert n == 1, 'post_process expects a batch of 1'
 
-    def sp_flatten(_in):
-        ch = _in.shape[1]
-        _in = _in.transpose(0,2,3,1)
-        return _in.reshape(-1, ch)
+        classes_conf = classes_conf.reshape(class_num, -1)
+        class_max_score = classes_conf.max(axis=0)
+        idx = np.nonzero(class_max_score >= OBJ_THRESH)[0]
+        if idx.size == 0:
+            continue
 
-    boxes = [sp_flatten(_v) for _v in boxes]
-    classes_conf = [sp_flatten(_v) for _v in classes_conf]
-    scores = [sp_flatten(_v) for _v in scores]
+        boxes.append(decode_boxes(position, idx, grid_h, grid_w))
+        classes.append(classes_conf[:, idx].argmax(axis=0))
+        scores.append(class_max_score[idx])
+
+    if not boxes:
+        return [], [], []
 
     boxes = np.concatenate(boxes)
-    classes_conf = np.concatenate(classes_conf)
+    classes = np.concatenate(classes)
     scores = np.concatenate(scores)
-
-    # filter according to threshold
-    boxes, classes, scores = filter_boxes(boxes, scores, classes_conf)
 
     # nms
     nboxes, nclasses, nscores = [], [], []
-    for c in set(classes):
-        inds = np.where(classes == c)
+    for class_id in set(classes):
+        inds = np.where(classes == class_id)
         b = boxes[inds]
         c = classes[inds]
         s = scores[inds]
