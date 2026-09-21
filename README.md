@@ -14,6 +14,8 @@ Rockchip SoCs, since no model is published for them) and uses:
 - static input shape `960x544`
 - default `SCRYPTED_RKNN_MAX_WORKERS=4`
 - filtered static-shape RKNN dynamic-range warnings during runtime init
+- a sha256-verified `librknnrt.so`, kept in the plugin volume so it is not
+  downloaded again every time the container is recreated
 - post-processing that thresholds the class scores before the DFL box decode,
   like the RKNN Model Zoo C++ demo does (~17 ms -> ~0.3-1.4 ms per frame on an
   RK3588, same detections)
@@ -31,7 +33,9 @@ Tested on:
 Expected startup log:
 
 ```text
+librknnrt.so 2.3.2: ok
 Using model .../yolo11n_rk3588_optimized.rknn (YOLO11n 960x544 static shape)
+Model sha256: f0ef2a43d4e9bc3ac56b9b2da2d02b60a3826887d624b9924da31539b74feeae
 RKNN Runtime Information, librknnrt version: 2.3.2
 RKNN Driver Information, version: 0.9.8
 RKNN Model Information, version: 6, toolkit version: 2.3.2
@@ -118,13 +122,36 @@ backup (pass a backup name to pick a specific one), restores the original
 plugin zip, and removes the YOLO11n model file. Restart the **Rockchip NPU
 Object Detection** plugin from the Scrypted UI afterwards.
 
+## Runtime library
+
+In Docker and LXC installs the plugin manages `/usr/lib/librknnrt.so` itself.
+That path is lost whenever the container is recreated (for example on every
+Scrypted image update), so a copy is kept in the plugin volume as
+`files/librknnrt-2.3.2.so` and both copies are checked against a pinned sha256
+on every start. The startup log says what happened:
+
+- `ok`: both copies were already valid
+- `cached`: `/usr/lib` was valid and the volume copy was created from it
+- `restored`: `/usr/lib` was missing or did not match, and was rebuilt from the
+  volume copy, without touching the network
+- `downloaded`: neither copy was valid, so it was downloaded and verified
+
+A `librknnrt.so` that does not match the pinned checksum (a truncated download,
+or a different version) is replaced. Outside Docker and LXC the library is left
+alone, as before.
+
+The model is only checked against its sha256 when the plugin had to download it.
+A model already present in `files/` is used as is, and its sha256 is logged.
+
 ## Tests
 
 The post-processing is checked against the implementation it replaced
-(`tests/reference_yolo.py`). It needs only numpy, no NPU:
+(`tests/reference_yolo.py`); it needs only numpy, no NPU. The runtime library
+logic needs only the standard library:
 
 ```sh
 python3 tests/test_post_process.py
+python3 tests/test_verified_file.py
 ```
 
 The `tests/` directory is not copied into the plugin by the installer.

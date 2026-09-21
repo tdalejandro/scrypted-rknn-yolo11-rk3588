@@ -6,7 +6,6 @@ import sys
 import threading
 import traceback
 from typing import Any, Coroutine, List, Tuple
-import urllib.request
 
 import numpy as np
 from PIL.Image import Image
@@ -22,11 +21,17 @@ from scrypted_sdk import DeviceProvider, ScryptedDeviceType, ScryptedInterface
 from .optimized.yolo import post_process, IMG_SIZE, CLASSES
 
 from .text_recognition import TEXT_RECOGNITION_NATIVE_ID, TextRecognition
+from .verified_file import sha256_of, sync_verified
 
 
 rknn_verbose = False
-lib_download = 'https://github.com/airockchip/rknn-toolkit2/raw/v2.3.2/rknpu2/runtime/Linux/librknn_api/aarch64/librknnrt.so'
-model_download_tmpl = 'https://github.com/tdalejandro/scrypted-rknn-yolo11-rk3588/raw/main/models/{}_{}_optimized.rknn'
+LIB_VERSION = '2.3.2'
+LIB_SHA256 = 'd31fc19c85b85f6091b2bd0f6af9d962d5264a4e410bfb536402ec92bac738e8'
+lib_download = 'https://github.com/airockchip/rknn-toolkit2/raw/v{}/rknpu2/runtime/Linux/librknn_api/aarch64/librknnrt.so'.format(LIB_VERSION)
+# pinned to a commit rather than a branch, so the file behind the URL can never
+# drift away from MODEL_SHA256
+model_download_tmpl = 'https://github.com/tdalejandro/scrypted-rknn-yolo11-rk3588/raw/cc877aceeab6ccf7854c45eb81cd68318a112d4b/models/{}_{}_optimized.rknn'
+MODEL_SHA256 = 'f0ef2a43d4e9bc3ac56b9b2da2d02b60a3826887d624b9924da31539b74feeae'
 lib_path = '/usr/lib/librknnrt.so'
 DEFAULT_MAX_WORKERS = 4
 stderr_filter_lock = threading.Lock()
@@ -148,18 +153,33 @@ class RKNNPlugin(PredictPlugin, DeviceProvider):
         self.max_workers = parse_int(os.environ.get('SCRYPTED_RKNN_MAX_WORKERS'), DEFAULT_MAX_WORKERS, 1, 4)
         print('RKNN max workers: {}'.format(self.max_workers))
 
-        if not os.path.exists(lib_path):
-            installation = os.environ.get('SCRYPTED_INSTALL_ENVIRONMENT')
-            if installation in ('docker', 'lxc'):
-                print('Downloading librknnrt.so from {}'.format(lib_download))
-                urllib.request.urlretrieve(lib_download, lib_path)
-            else:
-                raise RuntimeError('librknnrt.so not found. Please download it from {} and place it at {}'.format(lib_download, lib_path))
+        files_path = os.path.join(os.environ['SCRYPTED_PLUGIN_VOLUME'], 'files')
+
+        installation = os.environ.get('SCRYPTED_INSTALL_ENVIRONMENT')
+        if installation in ('docker', 'lxc'):
+            # /usr/lib is lost every time the container is recreated. Keep a
+            # verified copy in the plugin volume and only go to the network
+            # when neither copy is valid, so the detector still starts offline
+            # and a truncated download can never be mistaken for the library.
+            lib_cache = os.path.join(files_path, 'librknnrt-{}.so'.format(LIB_VERSION))
+            action = sync_verified(lib_path, lib_cache, LIB_SHA256,
+                                   lambda path: self.downloadFile(lib_download, os.path.basename(path)))
+            print('librknnrt.so {}: {}'.format(LIB_VERSION, action))
+        elif not os.path.exists(lib_path):
+            raise RuntimeError('librknnrt.so not found. Please download it from {} and place it at {}'.format(lib_download, lib_path))
 
         model_download = model_download_tmpl.format(self.modelName, self.cpu)
         model_file = os.path.basename(model_download)
+        model_was_present = os.path.isfile(os.path.join(files_path, model_file))
         model_path = self.downloadFile(model_download, model_file)
+        model_sha256 = sha256_of(model_path)
+        # Only a model this plugin had to download is enforced. One already in
+        # files/ was put there by the installer (which checks it) or by hand.
+        if not model_was_present and model_sha256 != MODEL_SHA256:
+            os.remove(model_path)
+            raise RuntimeError('model checksum mismatch: expected {}, got {}'.format(MODEL_SHA256, model_sha256))
         print('Using model {} (YOLO11n {}x{} static shape)'.format(model_path, IMG_SIZE[0], IMG_SIZE[1]))
+        print('Model sha256: {}'.format(model_sha256))
 
         test_rknn = RKNNLite(verbose=rknn_verbose)
         ret = test_rknn.load_rknn(model_path)
