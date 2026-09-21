@@ -12,12 +12,16 @@ IMG_SIZE = (960, 544)  # (width, height), YOLO11n 16:9 static shape
 # multiples of 32 for the grid/stride math below to be exact.
 assert IMG_SIZE[0] % 32 == 0 and IMG_SIZE[1] % 32 == 0, 'IMG_SIZE must be a multiple of 32'
 
-CLASSES = ("person", "bicycle", "car","motorbike ","aeroplane ","bus ","train","truck ","boat","traffic light",
+# COCO class names as the rest of Scrypted spells them (common/coco.py), not the
+# VOC-style ones from the rknn_model_zoo demo. Scrypted NVR only keeps detections
+# whose name it knows, and its vehicle set has "motorcycle": as "motorbike" every
+# motorcycle was dropped.
+CLASSES = ("person", "bicycle", "car","motorcycle","airplane","bus ","train","truck ","boat","traffic light",
            "fire hydrant","stop sign ","parking meter","bench","bird","cat","dog ","horse ","sheep","cow","elephant",
            "bear","zebra ","giraffe","backpack","umbrella","handbag","tie","suitcase","frisbee","skis","snowboard","sports ball","kite",
            "baseball bat","baseball glove","skateboard","surfboard","tennis racket","bottle","wine glass","cup","fork","knife ",
-           "spoon","bowl","banana","apple","sandwich","orange","broccoli","carrot","hot dog","pizza ","donut","cake","chair","sofa",
-           "pottedplant","bed","diningtable","toilet ","tvmonitor","laptop	","mouse	","remote ","keyboard ","cell phone","microwave ",
+           "spoon","bowl","banana","apple","sandwich","orange","broccoli","carrot","hot dog","pizza ","donut","cake","chair","couch",
+           "potted plant","bed","dining table","toilet ","tv","laptop	","mouse	","remote ","keyboard ","cell phone","microwave ",
            "oven ","toaster","sink","refrigerator ","book","clock","vase","scissors ","teddy bear ","hair drier", "toothbrush ")
 CLASSES = [c.strip() for c in CLASSES]
 

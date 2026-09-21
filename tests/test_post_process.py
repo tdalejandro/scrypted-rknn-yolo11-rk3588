@@ -110,6 +110,35 @@ class PostProcessMatchesReference(unittest.TestCase):
         self.assertEqual(self.assertSameDetections(outputs), 12)
 
 
+# plugins/openvino/src/common/coco.py in koush/scrypted
+SCRYPTED_COCO_LABELS = [
+    "person", "bicycle", "car", "motorcycle", "airplane", "bus", "train", "truck", "boat", "traffic light",
+    "fire hydrant", "stop sign", "parking meter", "bench", "bird", "cat", "dog", "horse", "sheep", "cow", "elephant",
+    "bear", "zebra", "giraffe", "backpack", "umbrella", "handbag", "tie", "suitcase", "frisbee", "skis", "snowboard",
+    "sports ball", "kite", "baseball bat", "baseball glove", "skateboard", "surfboard", "tennis racket", "bottle",
+    "wine glass", "cup", "fork", "knife", "spoon", "bowl", "banana", "apple", "sandwich", "orange", "broccoli",
+    "carrot", "hot dog", "pizza", "donut", "cake", "chair", "couch", "potted plant", "bed", "dining table", "toilet",
+    "tv", "laptop", "mouse", "remote", "keyboard", "cell phone", "microwave", "oven", "toaster", "sink",
+    "refrigerator", "book", "clock", "vase", "scissors", "teddy bear", "hair drier", "toothbrush"]
+
+# the class names Scrypted NVR groups as "Vehicle"; anything it does not know is dropped
+NVR_VEHICLE_CLASSES = ["bicycle", "car", "motorcycle", "bus", "train", "truck"]
+
+
+class Labels(unittest.TestCase):
+    def test_match_scrypted_coco_labels(self):
+        self.assertEqual(list(yolo.CLASSES), SCRYPTED_COCO_LABELS)
+
+    def test_only_the_names_changed(self):
+        # same 80 classes in the same order as the model was trained with
+        changed = {i for i, (a, b) in enumerate(zip(yolo.CLASSES, reference.CLASSES)) if a != b}
+        self.assertEqual(changed, {3, 4, 57, 58, 60, 62})
+
+    def test_every_nvr_vehicle_class_is_emitted(self):
+        for name in NVR_VEHICLE_CLASSES:
+            self.assertIn(name, yolo.CLASSES)
+
+
 def timing():
     rng = np.random.default_rng(8)
     for objects in (0, 5, 40):
