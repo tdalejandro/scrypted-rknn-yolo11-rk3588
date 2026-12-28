@@ -23,8 +23,8 @@ def cosine_similarity(vector_a, vector_b):
     return similarity
 
 class FaceRecognizeDetection(PredictPlugin):
-    def __init__(self, nativeId: str | None = None):
-        super().__init__(nativeId=nativeId)
+    def __init__(self, plugin: PredictPlugin, nativeId: str):
+        super().__init__(nativeId=nativeId, plugin=plugin)
 
         self.inputheight = 320
         self.inputwidth = 320
@@ -35,8 +35,12 @@ class FaceRecognizeDetection(PredictPlugin):
         self.loop = asyncio.get_event_loop()
         self.minThreshold = 0.5
 
-        self.detectModel = self.downloadModel("scrypted_yolov9t_face_320")
-        self.faceModel = self.downloadModel("inception_resnet_v1")
+        try:
+            self.detectModel = self.downloadModel("scrypted_yolov9t_relu_face")
+            self.faceModel = self.downloadModel("inception_resnet_v1")
+        except Exception:
+            traceback.print_exc()
+            raise
 
     def downloadModel(self, model: str):
         pass

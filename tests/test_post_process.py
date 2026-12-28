@@ -1,4 +1,4 @@
-# Checks that rknn/optimized/yolo.py post_process() returns the same detections
+# Checks that rknn/optimized/yolo11.py post_process() returns the same detections
 # as the reference implementation it replaced (tests/reference_yolo.py).
 #
 # Needs only numpy; no NPU, no rknnlite, no Scrypted:
@@ -27,7 +27,7 @@ def load(name, relpath):
     return module
 
 
-yolo = load('patched_yolo', 'rknn/optimized/yolo.py')
+yolo = load('patched_yolo11', 'rknn/optimized/yolo11.py')
 reference = load('reference_yolo', 'tests/reference_yolo.py')
 
 WIDTH, HEIGHT = yolo.IMG_SIZE

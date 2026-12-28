@@ -58,6 +58,16 @@ if ! docker exec "$CONTAINER" test -d "$PLUGIN_DIR/zip/unzipped"; then
     exit 1
 fi
 
+# This tree is @scrypted/rknn 0.2.0 plus the YOLO11n model. Scrypted keeps the
+# installed version in its database, so the plugin has to be at 0.2.0 already
+# (updated from the Scrypted UI); copying these files over an older plugin would
+# leave the database saying 0.1.x and the daily auto-update would undo the patch.
+if ! docker exec "$CONTAINER" grep -q get_available_models "$PLUGIN_DIR/zip/unzipped/rknn/plugin.py" 2>/dev/null; then
+    echo "the installed @scrypted/rknn is older than 0.2.0 (rknn/plugin.py has no model selector)" >&2
+    echo "update the plugin to 0.2.0 from the Scrypted UI first, then run this again" >&2
+    exit 1
+fi
+
 docker exec "$CONTAINER" mkdir -p "$PLUGIN_DIR/backups/$BACKUP_NAME" "$PLUGIN_DIR/files"
 
 docker exec "$CONTAINER" cp -a "$PLUGIN_DIR/zip/unzipped" "$PLUGIN_DIR/backups/$BACKUP_NAME/unzipped"
@@ -108,4 +118,5 @@ fi
 
 echo "installed YOLO11n RKNN patch into $CONTAINER:$PLUGIN_DIR"
 echo "backup: $PLUGIN_DIR/backups/$BACKUP_NAME"
-echo "restart the Rockchip NPU Object Detection plugin from Scrypted UI"
+echo "restart the Rockchip NPU Object Detection plugin ONCE from the Scrypted UI and wait about a minute:"
+echo "the first restart reinstalls the Python dependencies (rknn_toolkit_lite2 2.3.2), do not press Update/Reinstall"
