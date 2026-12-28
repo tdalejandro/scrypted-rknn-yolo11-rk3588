@@ -1,9 +1,9 @@
 from __future__ import annotations
 from enum import Enum
 try:
-    from typing import TypedDict
+    from typing import TypedDict, Mapping
 except:
-    from typing_extensions import TypedDict
+    from typing_extensions import TypedDict, Mapping
 from typing import Union, Any, AsyncGenerator
 
 from .other import *
@@ -64,14 +64,19 @@ class MediaPlayerState(str, Enum):
 class PanTiltZoomMovement(str, Enum):
 
     Absolute = "Absolute"
+    Continuous = "Continuous"
+    Home = "Home"
+    Preset = "Preset"
     Relative = "Relative"
 
 class ScryptedDeviceType(str, Enum):
 
-    API = "API"
     AirPurifier = "AirPurifier"
+    API = "API"
     Automation = "Automation"
+    Bridge = "Bridge"
     Builtin = "Builtin"
+    Buttons = "Buttons"
     Camera = "Camera"
     DataSource = "DataSource"
     DeviceProvider = "DeviceProvider"
@@ -81,14 +86,19 @@ class ScryptedDeviceType(str, Enum):
     Event = "Event"
     Fan = "Fan"
     Garage = "Garage"
+    Internal = "Internal"
+    Internet = "Internet"
     Irrigation = "Irrigation"
     Light = "Light"
+    LLM = "LLM"
     Lock = "Lock"
+    Network = "Network"
     Notifier = "Notifier"
     Outlet = "Outlet"
     PasswordControl = "PasswordControl"
     Person = "Person"
     Program = "Program"
+    RemoteDesktop = "RemoteDesktop"
     Scene = "Scene"
     SecuritySystem = "SecuritySystem"
     Sensor = "Sensor"
@@ -114,9 +124,12 @@ class ScryptedInterface(str, Enum):
     BinarySensor = "BinarySensor"
     Brightness = "Brightness"
     BufferConverter = "BufferConverter"
-    CO2Sensor = "CO2Sensor"
+    Buttons = "Buttons"
     Camera = "Camera"
     Charger = "Charger"
+    ChatCompletion = "ChatCompletion"
+    ClusterForkInterface = "ClusterForkInterface"
+    CO2Sensor = "CO2Sensor"
     ColorSettingHsv = "ColorSettingHsv"
     ColorSettingRgb = "ColorSettingRgb"
     ColorSettingTemperature = "ColorSettingTemperature"
@@ -135,8 +148,10 @@ class ScryptedInterface(str, Enum):
     HttpRequestHandler = "HttpRequestHandler"
     HumiditySensor = "HumiditySensor"
     HumiditySetting = "HumiditySetting"
+    ImageEmbedding = "ImageEmbedding"
     Intercom = "Intercom"
     LauncherApplication = "LauncherApplication"
+    LLMTools = "LLMTools"
     Lock = "Lock"
     LuminanceSensor = "LuminanceSensor"
     MediaConverter = "MediaConverter"
@@ -144,31 +159,32 @@ class ScryptedInterface(str, Enum):
     Microphone = "Microphone"
     MixinProvider = "MixinProvider"
     MotionSensor = "MotionSensor"
-    NOXSensor = "NOXSensor"
     Notifier = "Notifier"
+    NOXSensor = "NOXSensor"
     OauthClient = "OauthClient"
     ObjectDetection = "ObjectDetection"
     ObjectDetectionGenerator = "ObjectDetectionGenerator"
     ObjectDetectionPreview = "ObjectDetectionPreview"
     ObjectDetector = "ObjectDetector"
-    ObjectTracker = "ObjectTracker"
     OccupancySensor = "OccupancySensor"
-    OnOff = "OnOff"
     Online = "Online"
-    PM10Sensor = "PM10Sensor"
-    PM25Sensor = "PM25Sensor"
+    OnOff = "OnOff"
     PanTiltZoom = "PanTiltZoom"
     PasswordStore = "PasswordStore"
     Pause = "Pause"
+    PM10Sensor = "PM10Sensor"
+    PM25Sensor = "PM25Sensor"
     PositionSensor = "PositionSensor"
     PowerSensor = "PowerSensor"
+    PressButtons = "PressButtons"
     Program = "Program"
     PushHandler = "PushHandler"
-    RTCSignalingChannel = "RTCSignalingChannel"
-    RTCSignalingClient = "RTCSignalingClient"
     Readme = "Readme"
     Reboot = "Reboot"
     Refresh = "Refresh"
+    Resolution = "Resolution"
+    RTCSignalingChannel = "RTCSignalingChannel"
+    RTCSignalingClient = "RTCSignalingClient"
     Scene = "Scene"
     Scriptable = "Scriptable"
     ScryptedDevice = "ScryptedDevice"
@@ -179,16 +195,18 @@ class ScryptedInterface(str, Enum):
     ScryptedSystemDevice = "ScryptedSystemDevice"
     ScryptedUser = "ScryptedUser"
     SecuritySystem = "SecuritySystem"
+    Sensors = "Sensors"
     Settings = "Settings"
+    Sleep = "Sleep"
     StartStop = "StartStop"
     StreamService = "StreamService"
-    TTY = "TTY"
-    TTYSettings = "TTYSettings"
     TamperSensor = "TamperSensor"
     TemperatureSetting = "TemperatureSetting"
+    TextEmbedding = "TextEmbedding"
     Thermometer = "Thermometer"
+    TTY = "TTY"
+    TTYSettings = "TTYSettings"
     UltravioletSensor = "UltravioletSensor"
-    VOCSensor = "VOCSensor"
     VideoCamera = "VideoCamera"
     VideoCameraConfiguration = "VideoCameraConfiguration"
     VideoCameraMask = "VideoCameraMask"
@@ -196,6 +214,8 @@ class ScryptedInterface(str, Enum):
     VideoFrameGenerator = "VideoFrameGenerator"
     VideoRecorder = "VideoRecorder"
     VideoRecorderManagement = "VideoRecorderManagement"
+    VideoTextOverlays = "VideoTextOverlays"
+    VOCSensor = "VOCSensor"
 
 class ScryptedMimeTypes(str, Enum):
 
@@ -208,12 +228,12 @@ class ScryptedMimeTypes(str, Enum):
     MediaStreamFeedback = "x-scrypted/x-media-stream-feedback"
     MediaStreamUrl = "text/x-media-url"
     PushEndpoint = "text/x-push-endpoint"
+    RequestMediaStream = "x-scrypted/x-scrypted-request-stream"
     RTCConnectionManagement = "x-scrypted/x-scrypted-rtc-connection-management"
     RTCSignalingChannel = "x-scrypted/x-scrypted-rtc-signaling-channel"
     RTCSignalingSession = "x-scrypted/x-scrypted-rtc-signaling-session"
-    RequestMediaObject = "x-scrypted/x-scrypted-request-media-object"
-    RequestMediaStream = "x-scrypted/x-scrypted-request-stream"
     SchemePrefix = "x-scrypted/x-scrypted-scheme-"
+    ServerId = "text/x-server-id"
     Url = "text/x-uri"
 
 class SecuritySystemMode(str, Enum):
@@ -263,7 +283,7 @@ class H264Info(TypedDict):
 class ImageOptions(TypedDict):
 
     crop: Any
-    format: ImageFormat
+    format: str
     resize: Any
 
 class ObjectDetectionHistory(TypedDict):
@@ -281,11 +301,6 @@ class ClipPath(TypedDict):
     pass
 
 
-class Point(TypedDict):
-
-    pass
-
-
 class AudioStreamOptions(TypedDict):
 
     bitrate: float
@@ -293,6 +308,13 @@ class AudioStreamOptions(TypedDict):
     encoder: str
     profile: str
     sampleRate: float
+
+class ClusterFork(TypedDict):
+
+    clusterWorkerId: str
+    id: str
+    labels: Any
+    runtime: str
 
 class HttpResponseOptions(TypedDict):
 
@@ -310,8 +332,8 @@ class ObjectDetectionResult(TypedDict):
     boundingBox: tuple[float, float, float, float]  # x, y, width, height
     className: str  # The detection class of the object.
     clipPaths: list[ClipPath]  # The detection clip paths that outlines various features or segments, like traced facial features.
+    clipped: bool  # Flag that indicates whether the detection was clipped by the detection input and may not be a full bounding box.
     cost: float  # The certainty that this is correct tracked object.
-    descriptor: str  # A base64 encoded Float32Array that represents the vector descriptor of the detection. Can be used to compute euclidian distance to determine similarity.
     embedding: str  # Base64 encoded embedding float32 vector.
     history: ObjectDetectionHistory
     id: str  # The id of the tracked object.
@@ -340,8 +362,18 @@ class PrivacyMask(TypedDict):
     name: str
     points: list[Point]
 
+class RequestAudioStreamOptions(TypedDict):
+
+    alternateCodecs: list[str]
+    bitrate: float
+    codec: str
+    encoder: str
+    profile: str
+    sampleRate: float
+
 class RequestMediaStreamAdaptiveOptions(TypedDict):
 
+    codecSwitch: bool
     keyframe: bool
     packetLoss: bool
     pictureLoss: bool
@@ -350,6 +382,7 @@ class RequestMediaStreamAdaptiveOptions(TypedDict):
 
 class RequestVideoStreamOptions(TypedDict):
 
+    alternateCodecs: list[str]
     bitrate: float
     bitrateControl: Any | Any
     clientHeight: float
@@ -358,11 +391,11 @@ class RequestVideoStreamOptions(TypedDict):
     fps: float
     h264Info: H264Info
     height: float
-    idrIntervalMillis: float  # Key Frame interval in milliseconds.
     keyframeInterval: float  # Key Frame interval in frames.
     maxBitrate: float
     minBitrate: float
     profile: str
+    quality: float
     width: float
 
 class ScryptedDeviceAccessControl(TypedDict):
@@ -378,6 +411,29 @@ class VideoResource(TypedDict):
     thumbnail: Resource
     video: Resource
 
+class VideoStreamConfiguration(TypedDict):
+
+    bitrate: float
+    bitrateControl: Any | Any
+    bitrateControls: list[str]
+    bitrateRange: tuple[float, float]
+    codec: str
+    codecs: list[str]
+    fps: float
+    fpsRange: tuple[float, float]
+    h264Info: H264Info
+    height: float
+    keyframeInterval: float  # Key Frame interval in frames.
+    keyframeIntervalRange: tuple[float, float]
+    maxBitrate: float
+    minBitrate: float
+    profile: str
+    profiles: list[str]
+    quality: float
+    qualityRange: tuple[float, float]
+    resolutions: list[tuple[float, float]]
+    width: float
+
 class VideoStreamOptions(TypedDict):
 
     bitrate: float
@@ -386,14 +442,14 @@ class VideoStreamOptions(TypedDict):
     fps: float
     h264Info: H264Info
     height: float
-    idrIntervalMillis: float  # Key Frame interval in milliseconds.
     keyframeInterval: float  # Key Frame interval in frames.
     maxBitrate: float
     minBitrate: float
     profile: str
+    quality: float
     width: float
 
-class ImageFormat(TypedDict):
+class ContentBlock(TypedDict):
 
     pass
 
@@ -409,6 +465,16 @@ class MediaStreamSource(TypedDict):
 
 
 class MediaStreamTool(TypedDict):
+
+    pass
+
+
+class Point(TypedDict):
+
+    pass
+
+
+class ChatCompletionChunk(TypedDict):
 
     pass
 
@@ -429,6 +495,128 @@ class AudioVolumes(TypedDict):
 
     pass
 
+
+class CallToolResult(TypedDict):
+    """https://modelcontextprotocol.io/specification/2025-06-18/schema#blobresourcecontents"""
+
+    _meta: Any
+    content: list[ContentBlock]
+    isError: bool
+    structuredContent: Any
+
+class ChatCompletionCapabilities(TypedDict):
+
+    audio: bool
+    audioGeneration: bool
+    image: bool
+    imageGeneration: bool
+
+class ChatCompletionChunk(TypedDict):
+    """Represents a streamed chunk of a chat completion response returned by the model, based on the provided input. [Learn more](https://platform.openai.com/docs/guides/streaming-responses)."""
+
+    choices: list[Choice]  # A list of chat completion choices. Can contain more than one elements if   is greater than 1. Can also be empty for the last chunk if you set  .
+    created: float  # The Unix timestamp (in seconds) of when the chat completion was created. Each chunk has the same timestamp.
+    id: str  # A unique identifier for the chat completion. Each chunk has the same ID.
+    model: str  # The model to generate the completion.
+    object: Any  # The object type, which is always  .
+    service_tier: Any | Any | Any | Any | Any  # Specifies the processing type used for serving the request.  - If set to 'auto', then the request will be processed with the service tier   configured in the Project settings. Unless otherwise configured, the Project   will use 'default'. - If set to 'default', then the request will be processed with the standard   pricing and performance for the selected model. - If set to '[flex](https://platform.openai.com/docs/guides/flex-processing)' or   '[priority](https://openai.com/api-priority-processing/)', then the request   will be processed with the corresponding service tier. - When not set, the default behavior is 'auto'.  When the   parameter is set, the response body will include the   value based on the processing mode actually used to serve the request. This response value may be different from the value set in the parameter.
+    system_fingerprint: str
+    usage: CompletionUsage  # An optional field that will only be present when you set   in your request. When present, it contains a null value **except for the last chunk** which contains the token usage statistics for the entire request.  **NOTE:** If the stream is interrupted or cancelled, you may not receive the final usage chunk which contains the total token usage for the request.
+
+class ChatCompletionCreateParamsNonStreaming(TypedDict):
+
+    audio: ChatCompletionAudioParam  # Parameters for audio output. Required when audio output is requested with  . [Learn more](https://platform.openai.com/docs/guides/audio).
+    frequency_penalty: float  # Number between -2.0 and 2.0. Positive values penalize new tokens based on their existing frequency in the text so far, decreasing the model's likelihood to repeat the same line verbatim.
+    function_call: Any | Any | ChatCompletionFunctionCallOption
+    functions: list[Function]
+    logit_bias: Any  # Modify the likelihood of specified tokens appearing in the completion.  Accepts a JSON object that maps tokens (specified by their token ID in the tokenizer) to an associated bias value from -100 to 100. Mathematically, the bias is added to the logits generated by the model prior to sampling. The exact effect will vary per model, but values between -1 and 1 should decrease or increase likelihood of selection; values like -100 or 100 should result in a ban or exclusive selection of the relevant token.
+    logprobs: bool  # Whether to return log probabilities of the output tokens or not. If true, returns the log probabilities of each output token returned in the   of  .
+    max_completion_tokens: float  # An upper bound for the number of tokens that can be generated for a completion, including visible output tokens and [reasoning tokens](https://platform.openai.com/docs/guides/reasoning).
+    max_tokens: float
+    messages: list[ChatCompletionMessageParam]  # A list of messages comprising the conversation so far. Depending on the [model](https://platform.openai.com/docs/models) you use, different message types (modalities) are supported, like [text](https://platform.openai.com/docs/guides/text-generation), [images](https://platform.openai.com/docs/guides/vision), and [audio](https://platform.openai.com/docs/guides/audio).
+    metadata: Metadata  # Set of 16 key-value pairs that can be attached to an object. This can be useful for storing additional information about the object in a structured format, and querying for objects via API or the dashboard.  Keys are strings with a maximum length of 64 characters. Values are strings with a maximum length of 512 characters.
+    modalities: list[Any | Any]  # Output types that you would like the model to generate. Most models are capable of generating text, which is the default:     The   model can also be used to [generate audio](https://platform.openai.com/docs/guides/audio). To request that this model generate both text and audio responses, you can use:  
+    model: Union[str, Any] | ChatModel  # Model ID used to generate the response, like   or  . OpenAI offers a wide range of models with different capabilities, performance characteristics, and price points. Refer to the [model guide](https://platform.openai.com/docs/models) to browse and compare available models.
+    n: float  # How many chat completion choices to generate for each input message. Note that you will be charged based on the number of generated tokens across all of the choices. Keep   as   to minimize costs.
+    parallel_tool_calls: bool  # Whether to enable [parallel function calling](https://platform.openai.com/docs/guides/function-calling#configuring-parallel-function-calling) during tool use.
+    prediction: ChatCompletionPredictionContent  # Static predicted output content, such as the content of a text file that is being regenerated.
+    presence_penalty: float  # Number between -2.0 and 2.0. Positive values penalize new tokens based on whether they appear in the text so far, increasing the model's likelihood to talk about new topics.
+    prompt_cache_key: str  # Used by OpenAI to cache responses for similar requests to optimize your cache hit rates. Replaces the   field. [Learn more](https://platform.openai.com/docs/guides/prompt-caching).
+    reasoning_effort: ReasoningEffort  # Constrains effort on reasoning for [reasoning models](https://platform.openai.com/docs/guides/reasoning). Currently supported values are  ,  ,  , and  . Reducing reasoning effort can result in faster responses and fewer tokens used on reasoning in a response.
+    response_format: ResponseFormatText | ResponseFormatJSONSchema | ResponseFormatJSONObject  # An object specifying the format that the model must output.  Setting to   enables Structured Outputs which ensures the model will match your supplied JSON schema. Learn more in the [Structured Outputs guide](https://platform.openai.com/docs/guides/structured-outputs).  Setting to   enables the older JSON mode, which ensures the message the model generates is valid JSON. Using   is preferred for models that support it.
+    safety_identifier: str  # A stable identifier used to help detect users of your application that may be violating OpenAI's usage policies. The IDs should be a string that uniquely identifies each user. We recommend hashing their username or email address, in order to avoid sending us any identifying information. [Learn more](https://platform.openai.com/docs/guides/safety-best-practices#safety-identifiers).
+    seed: float
+    service_tier: Any | Any | Any | Any | Any  # Specifies the processing type used for serving the request.  - If set to 'auto', then the request will be processed with the service tier   configured in the Project settings. Unless otherwise configured, the Project   will use 'default'. - If set to 'default', then the request will be processed with the standard   pricing and performance for the selected model. - If set to '[flex](https://platform.openai.com/docs/guides/flex-processing)' or   '[priority](https://openai.com/api-priority-processing/)', then the request   will be processed with the corresponding service tier. - When not set, the default behavior is 'auto'.  When the   parameter is set, the response body will include the   value based on the processing mode actually used to serve the request. This response value may be different from the value set in the parameter.
+    stop: str | list[str]  # Not supported with latest reasoning models   and  .  Up to 4 sequences where the API will stop generating further tokens. The returned text will not contain the stop sequence.
+    store: bool  # Whether or not to store the output of this chat completion request for use in our [model distillation](https://platform.openai.com/docs/guides/distillation) or [evals](https://platform.openai.com/docs/guides/evals) products.  Supports text and image inputs. Note: image inputs over 8MB will be dropped.
+    stream: Any  # If set to true, the model response data will be streamed to the client as it is generated using [server-sent events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events#Event_stream_format). See the [Streaming section below](https://platform.openai.com/docs/api-reference/chat/streaming) for more information, along with the [streaming responses](https://platform.openai.com/docs/guides/streaming-responses) guide for more information on how to handle the streaming events.
+    stream_options: ChatCompletionStreamOptions  # Options for streaming response. Only set this when you set  .
+    temperature: float  # What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the output more random, while lower values like 0.2 will make it more focused and deterministic. We generally recommend altering this or   but not both.
+    tool_choice: ChatCompletionToolChoiceOption  # Controls which (if any) tool is called by the model.   means the model will not call any tool and instead generates a message.   means the model can pick between generating a message or calling one or more tools.   means the model must call one or more tools. Specifying a particular tool via   forces the model to call that tool.    is the default when no tools are present.   is the default if tools are present.
+    tools: list[ChatCompletionTool]  # A list of tools the model may call. You can provide either [custom tools](https://platform.openai.com/docs/guides/function-calling#custom-tools) or [function tools](https://platform.openai.com/docs/guides/function-calling).
+    top_logprobs: float  # An integer between 0 and 20 specifying the number of most likely tokens to return at each token position, each with an associated log probability.   must be set to   if this parameter is used.
+    top_p: float  # An alternative to sampling with temperature, called nucleus sampling, where the model considers the results of the tokens with top_p probability mass. So 0.1 means only the tokens comprising the top 10% probability mass are considered.  We generally recommend altering this or   but not both.
+    user: str
+    verbosity: Any | Any | Any  # Constrains the verbosity of the model's response. Lower values will result in more concise responses, while higher values will result in more verbose responses. Currently supported values are  ,  , and  .
+    web_search_options: WebSearchOptions  # This tool searches the web for relevant results to use in a response. Learn more about the [web search tool](https://platform.openai.com/docs/guides/tools-web-search?api-mode=chat).
+
+class ChatCompletionFunctionTool(TypedDict):
+    """A function tool that can be used to generate a response."""
+
+    function: FunctionDefinition
+    type: Any  # The type of the tool. Currently, only   is supported.
+
+class ChatCompletionStreamParams(TypedDict):
+
+    audio: ChatCompletionAudioParam  # Parameters for audio output. Required when audio output is requested with  . [Learn more](https://platform.openai.com/docs/guides/audio).
+    frequency_penalty: float  # Number between -2.0 and 2.0. Positive values penalize new tokens based on their existing frequency in the text so far, decreasing the model's likelihood to repeat the same line verbatim.
+    function_call: Any | Any | ChatCompletionFunctionCallOption
+    functions: list[Function]
+    logit_bias: Any  # Modify the likelihood of specified tokens appearing in the completion.  Accepts a JSON object that maps tokens (specified by their token ID in the tokenizer) to an associated bias value from -100 to 100. Mathematically, the bias is added to the logits generated by the model prior to sampling. The exact effect will vary per model, but values between -1 and 1 should decrease or increase likelihood of selection; values like -100 or 100 should result in a ban or exclusive selection of the relevant token.
+    logprobs: bool  # Whether to return log probabilities of the output tokens or not. If true, returns the log probabilities of each output token returned in the   of  .
+    max_completion_tokens: float  # An upper bound for the number of tokens that can be generated for a completion, including visible output tokens and [reasoning tokens](https://platform.openai.com/docs/guides/reasoning).
+    max_tokens: float
+    messages: list[ChatCompletionMessageParam]  # A list of messages comprising the conversation so far. Depending on the [model](https://platform.openai.com/docs/models) you use, different message types (modalities) are supported, like [text](https://platform.openai.com/docs/guides/text-generation), [images](https://platform.openai.com/docs/guides/vision), and [audio](https://platform.openai.com/docs/guides/audio).
+    metadata: Metadata  # Set of 16 key-value pairs that can be attached to an object. This can be useful for storing additional information about the object in a structured format, and querying for objects via API or the dashboard.  Keys are strings with a maximum length of 64 characters. Values are strings with a maximum length of 512 characters.
+    modalities: list[Any | Any]  # Output types that you would like the model to generate. Most models are capable of generating text, which is the default:     The   model can also be used to [generate audio](https://platform.openai.com/docs/guides/audio). To request that this model generate both text and audio responses, you can use:  
+    model: Union[str, Any] | ChatModel  # Model ID used to generate the response, like   or  . OpenAI offers a wide range of models with different capabilities, performance characteristics, and price points. Refer to the [model guide](https://platform.openai.com/docs/models) to browse and compare available models.
+    n: float  # How many chat completion choices to generate for each input message. Note that you will be charged based on the number of generated tokens across all of the choices. Keep   as   to minimize costs.
+    parallel_tool_calls: bool  # Whether to enable [parallel function calling](https://platform.openai.com/docs/guides/function-calling#configuring-parallel-function-calling) during tool use.
+    prediction: ChatCompletionPredictionContent  # Static predicted output content, such as the content of a text file that is being regenerated.
+    presence_penalty: float  # Number between -2.0 and 2.0. Positive values penalize new tokens based on whether they appear in the text so far, increasing the model's likelihood to talk about new topics.
+    prompt_cache_key: str  # Used by OpenAI to cache responses for similar requests to optimize your cache hit rates. Replaces the   field. [Learn more](https://platform.openai.com/docs/guides/prompt-caching).
+    reasoning_effort: ReasoningEffort  # Constrains effort on reasoning for [reasoning models](https://platform.openai.com/docs/guides/reasoning). Currently supported values are  ,  ,  , and  . Reducing reasoning effort can result in faster responses and fewer tokens used on reasoning in a response.
+    response_format: ResponseFormatText | ResponseFormatJSONSchema | ResponseFormatJSONObject  # An object specifying the format that the model must output.  Setting to   enables Structured Outputs which ensures the model will match your supplied JSON schema. Learn more in the [Structured Outputs guide](https://platform.openai.com/docs/guides/structured-outputs).  Setting to   enables the older JSON mode, which ensures the message the model generates is valid JSON. Using   is preferred for models that support it.
+    safety_identifier: str  # A stable identifier used to help detect users of your application that may be violating OpenAI's usage policies. The IDs should be a string that uniquely identifies each user. We recommend hashing their username or email address, in order to avoid sending us any identifying information. [Learn more](https://platform.openai.com/docs/guides/safety-best-practices#safety-identifiers).
+    seed: float
+    service_tier: Any | Any | Any | Any | Any  # Specifies the processing type used for serving the request.  - If set to 'auto', then the request will be processed with the service tier   configured in the Project settings. Unless otherwise configured, the Project   will use 'default'. - If set to 'default', then the request will be processed with the standard   pricing and performance for the selected model. - If set to '[flex](https://platform.openai.com/docs/guides/flex-processing)' or   '[priority](https://openai.com/api-priority-processing/)', then the request   will be processed with the corresponding service tier. - When not set, the default behavior is 'auto'.  When the   parameter is set, the response body will include the   value based on the processing mode actually used to serve the request. This response value may be different from the value set in the parameter.
+    stop: str | list[str]  # Not supported with latest reasoning models   and  .  Up to 4 sequences where the API will stop generating further tokens. The returned text will not contain the stop sequence.
+    store: bool  # Whether or not to store the output of this chat completion request for use in our [model distillation](https://platform.openai.com/docs/guides/distillation) or [evals](https://platform.openai.com/docs/guides/evals) products.  Supports text and image inputs. Note: image inputs over 8MB will be dropped.
+    stream: Any
+    stream_options: ChatCompletionStreamOptions  # Options for streaming response. Only set this when you set  .
+    temperature: float  # What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the output more random, while lower values like 0.2 will make it more focused and deterministic. We generally recommend altering this or   but not both.
+    tool_choice: ChatCompletionToolChoiceOption  # Controls which (if any) tool is called by the model.   means the model will not call any tool and instead generates a message.   means the model can pick between generating a message or calling one or more tools.   means the model must call one or more tools. Specifying a particular tool via   forces the model to call that tool.    is the default when no tools are present.   is the default if tools are present.
+    tools: list[ChatCompletionTool]  # A list of tools the model may call. You can provide either [custom tools](https://platform.openai.com/docs/guides/function-calling#custom-tools) or [function tools](https://platform.openai.com/docs/guides/function-calling).
+    top_logprobs: float  # An integer between 0 and 20 specifying the number of most likely tokens to return at each token position, each with an associated log probability.   must be set to   if this parameter is used.
+    top_p: float  # An alternative to sampling with temperature, called nucleus sampling, where the model considers the results of the tokens with top_p probability mass. So 0.1 means only the tokens comprising the top 10% probability mass are considered.  We generally recommend altering this or   but not both.
+    user: str
+    verbosity: Any | Any | Any  # Constrains the verbosity of the model's response. Lower values will result in more concise responses, while higher values will result in more verbose responses. Currently supported values are  ,  , and  .
+    web_search_options: WebSearchOptions  # This tool searches the web for relevant results to use in a response. Learn more about the [web search tool](https://platform.openai.com/docs/guides/tools-web-search?api-mode=chat).
+
+class ClusterForkInterfaceOptions(TypedDict):
+
+    clusterWorkerId: str  # The id of the cluster worker id that will execute this fork.
+    id: str  # The id of the device that is associated with this fork.
+    nativeId: str  # The native id of the mixin that is associated with this fork.
+
+class ClusterWorker(TypedDict):
+
+    address: str
+    forks: list[ClusterFork]
+    id: str
+    labels: list[str]
+    mode: Any | Any
+    name: str
 
 class ColorHsv(TypedDict):
     """Represents an HSV color value component."""
@@ -460,7 +648,7 @@ class Device(TypedDict):
     providerNativeId: str  # The native id of the hub or discovery DeviceProvider that manages this device.
     refresh: bool  # Directs Scrypted to purge any previously returned instances of the device and call getDevice on the DeviceProvider.
     room: str
-    type: ScryptedDeviceType
+    type: str
 
 class DeviceCreatorSettings(TypedDict):
 
@@ -469,6 +657,8 @@ class DeviceCreatorSettings(TypedDict):
 
 class DeviceInformation(TypedDict):
 
+    deeplink: Any
+    description: str
     firmware: str
     ip: str
     mac: str
@@ -493,7 +683,7 @@ class DiscoveredDevice(TypedDict):
     name: str
     nativeId: str
     settings: list[Setting]
-    type: ScryptedDeviceType
+    type: str
 
 class EndpointAccessControlAllowOrigin(TypedDict):
 
@@ -515,20 +705,6 @@ class EventListenerOptions(TypedDict):
     mixinId: str  # The EventListener will listen to events and property changes from a device or mixin that is suppressed by a mixin.
     watch: bool  # This EventListener will passively watch for events, and not initiate polling.
 
-class FFmpegInput(TypedDict):
-
-    container: str
-    destinationVideoBitrate: float
-    env: Any  # Environment variables to set when launching FFmpeg.
-    ffmpegPath: str  # Path to a custom FFmpeg binary.
-    h264EncoderArguments: list[str]
-    h264FilterArguments: list[str]
-    inputArguments: list[str]
-    mediaStreamOptions: ResponseMediaStreamOptions
-    url: str  # The media url for this FFmpegInput.
-    urls: list[str]  # Alternate media urls for this FFmpegInput.
-    videoDecoderArguments: list[str]
-
 class FanState(TypedDict):
 
     counterClockwise: bool
@@ -545,6 +721,17 @@ class FanStatus(TypedDict):
     mode: FanMode
     speed: float  # Rotations per minute, if available, otherwise 0 or 1.
     swing: bool
+
+class FFmpegInput(TypedDict):
+
+    container: str
+    env: Any  # Environment variables to set when launching FFmpeg.
+    ffmpegPath: str  # Path to a custom FFmpeg binary.
+    h264EncoderArguments: list[str]
+    inputArguments: list[str]
+    mediaStreamOptions: ResponseMediaStreamOptions
+    url: str  # The media url for this FFmpegInput.
+    urls: list[str]  # Alternate media urls for this FFmpegInput.
 
 class HttpRequest(TypedDict):
 
@@ -596,6 +783,12 @@ class MediaStatus(TypedDict):
     metadata: Any
     position: float
 
+class MediaStreamConfiguration(TypedDict):
+
+    audio: AudioStreamOptions
+    id: str
+    video: VideoStreamConfiguration
+
 class MediaStreamOptions(TypedDict):
     """Options passed to VideoCamera.getVideoStream to request specific media formats. The audio/video properties may be omitted to indicate no audio/video is available when calling getVideoStreamOptions or no audio/video is requested when calling getVideoStream."""
 
@@ -612,19 +805,21 @@ class MediaStreamOptions(TypedDict):
 class NotifierOptions(TypedDict):
 
     actions: list[NotificationAction]
+    android: Any
     badge: str
     body: str
     bodyWithSubtitle: str
+    critical: bool
     data: Any
     dir: NotificationDirection
     image: str
     lang: str
-    recordedEvent: RecordedEvent
+    recordedEvent: Union[RecordedEvent, Any]
     renotify: bool
     requireInteraction: bool
     silent: bool
     subtitle: str
-    tag: str
+    tag: str  # Collapse key/id.
     timestamp: float
     vibrate: VibratePattern
 
@@ -636,6 +831,7 @@ class ObjectDetectionGeneratorResult(TypedDict):
 
 class ObjectDetectionGeneratorSession(TypedDict):
 
+    clusterWorkerId: str
     settings: Any
     sourceId: str
     zones: list[ObjectDetectionZone]
@@ -654,6 +850,7 @@ class ObjectDetectionModel(TypedDict):
 class ObjectDetectionSession(TypedDict):
 
     batch: float  # Denotes that this is the first sample in a batch of samples.
+    clusterWorkerId: str
     settings: Any
     sourceId: str
     zones: list[ObjectDetectionZone]
@@ -668,20 +865,24 @@ class ObjectsDetected(TypedDict):
     detections: list[ObjectDetectionResult]
     inputDimensions: tuple[float, float]
     resources: VideoResource
+    sourceId: str  # The id of the generation source. Can be a camera id or a plugin id
     timestamp: float
 
 class PanTiltZoomCapabilities(TypedDict):
 
     pan: bool
+    presets: Any  # Preset id mapped to friendly name.
     tilt: bool
     zoom: bool
 
 class PanTiltZoomCommand(TypedDict):
 
-    movement: PanTiltZoomMovement  # Specify the movement origin. If unspecified, the movement will be relative to the current position.
+    movement: PanTiltZoomMovement  # Specify the movement type. If unspecified, the movement will be relative to the current position.
     pan: float  # Ranges between -1 and 1.
+    preset: str  # The preset to move to.
     speed: Any  # The speed of the movement.
     tilt: float  # Ranges between -1 and 1.
+    timeout: float  # The duration of the movement in milliseconds.
     zoom: float  # Ranges between 0 and 1 for max zoom.
 
 class Position(TypedDict):
@@ -703,6 +904,7 @@ class RecordedEventOptions(TypedDict):
 
     count: float
     endTime: float
+    exclude: list[str]
     startTime: float
 
 class RecordingStreamThumbnailOptions(TypedDict):
@@ -715,7 +917,7 @@ class RequestMediaStreamOptions(TypedDict):
     """Options passed to VideoCamera.getVideoStream to request specific media formats. The audio/video properties may be omitted to indicate no audio/video is available when calling getVideoStreamOptions or no audio/video is requested when calling getVideoStream."""
 
     adaptive: bool | RequestMediaStreamAdaptiveOptions  # Request an adaptive bitrate stream, if available. The destination will need to report packet loss indication.
-    audio: AudioStreamOptions
+    audio: RequestAudioStreamOptions
     container: str  # The container type of this stream, ie: mp4, mpegts, rtsp.
     destination: MediaStreamDestination  # The intended destination for this media stream. May be used as a hint to determine which main/substream to send if no id is explicitly provided.
     destinationId: str  # The destination id for this media stream. This should generally be the IP address of the destination, if known. May be used by to determine stream selection and track dynamic bitrate history.
@@ -743,7 +945,7 @@ class RequestRecordingStreamOptions(TypedDict):
     """Options passed to VideoCamera.getVideoStream to request specific media formats. The audio/video properties may be omitted to indicate no audio/video is available when calling getVideoStreamOptions or no audio/video is requested when calling getVideoStream."""
 
     adaptive: bool | RequestMediaStreamAdaptiveOptions  # Request an adaptive bitrate stream, if available. The destination will need to report packet loss indication.
-    audio: AudioStreamOptions
+    audio: RequestAudioStreamOptions
     container: str  # The container type of this stream, ie: mp4, mpegts, rtsp.
     destination: MediaStreamDestination  # The intended destination for this media stream. May be used as a hint to determine which main/substream to send if no id is explicitly provided.
     destinationId: str  # The destination id for this media stream. This should generally be the IP address of the destination, if known. May be used by to determine stream selection and track dynamic bitrate history.
@@ -805,6 +1007,7 @@ class ScryptedRuntimeArguments(TypedDict):
 class ScryptedSystemDeviceInfo(TypedDict):
 
     deviceCreator: str  # The description of device that will be created by this DeviceCreator. For example: Example Corp Camera or ACME Light Switch.
+    deviceDiscovery: str
     settings: str  # The name of the device as seen in System Settings.
 
 class ScryptedUserAccessControl(TypedDict):
@@ -819,22 +1022,32 @@ class SecuritySystemState(TypedDict):
     supportedModes: list[SecuritySystemMode]
     triggered: bool
 
+class Sensor(TypedDict):
+
+    name: str
+    unit: str
+    value: str | float
+
 class Setting(TypedDict):
 
     choices: list[str]
     combobox: bool
+    console: bool  # Flag that hte UI should open the console.
     description: str
     deviceFilter: str
     group: str
-    immediate: bool  # Flat that the UI should immediately apply this setting.
+    icon: str
+    icons: list[str]
+    immediate: bool  # Flag that the UI should immediately apply this setting.
     key: str
     multiple: bool
     placeholder: str
-    range: tuple[float, float]  # The range of allowed numbers, if any, when the type is 'number'.
+    radioGroups: list[str]
+    range: tuple[float, float]  # The range of allowed numbers or dates/times, if any, when the type is number, timerange, or daterange, or datetimerange.
     readonly: bool
     subgroup: str
     title: str
-    type: Any | Any | Any | Any | Any | Any | Any | Any | Any | Any | Any | Any | Any | Any | Any | Any
+    type: Any | Any | Any | Any | Any | Any | Any | Any | Any | Any | Any | Any | Any | Any | Any | Any | Any | Any | Any | Any | Any
     value: SettingValue
 
 class TemperatureCommand(TypedDict):
@@ -872,17 +1085,42 @@ class VideoClipThumbnailOptions(TypedDict):
 
     aspectRatio: float
 
+class VideoFrame(TypedDict):
+
+    __json_copy_serialize_children: Any
+    image: Union[Image, MediaObject]
+    timestamp: float
+
 class VideoFrameGeneratorOptions(TypedDict):
 
+    clusterWorkerId: str
     crop: Any
     firstFrameOnly: bool
-    format: ImageFormat
+    format: str
     fps: float
     queue: float
     resize: Any
 
+class VideoTextOverlay(TypedDict):
+
+    fontSize: float
+    origin: Point  # The top left position of the overlay in the image, normalized to 0-1.
+    readonly: bool
+    text: str | bool  # The text value to set the overlay to, if it is not readonly. True or false otherwise to enable/disable.
+
+class ChatCompletionMessageParam(TypedDict):
+    """
+    Developer-provided instructions that the model should follow, regardless of messages sent by the user. With o1 models and newer, 
+
+     messages replace the previous 
+
+     messages.    """
+
+    pass
+
+
 class MediaConverterTypes(TypedDict):
-    """[fromMimeType, toMimeType]"""
+    """[fromMimeType, toMimeType, requireTrusted] If requireTrusted is true, a trusted MediaObject is required to use this converter. Trusted MediaObjects can only be created by a plugin, or potentially admin, though behavior is not guaranteed here. The conversion path will be chosen whether or not the MediaObject is trusted, but will throw if the MediaObject is untrusted."""
 
     pass
 
@@ -890,6 +1128,9 @@ class MediaConverterTypes(TypedDict):
 class TamperState(TypedDict):
 
     pass
+
+
+TYPES_VERSION = "0.5.66"
 
 
 class AirPurifier:
@@ -944,9 +1185,9 @@ class BufferConverter:
         pass
 
 
-class CO2Sensor:
+class Buttons:
 
-    co2ppm: float
+    buttons: list[str]
 
 class Camera:
     """Camera devices can take still photos."""
@@ -962,6 +1203,27 @@ class Charger:
     """Charger reports whether or not a device is being charged from an external power source. Usually used for battery powered devices."""
 
     chargeState: ChargeState
+
+class ChatCompletion:
+
+    chatCompletionCapabilities: ChatCompletionCapabilities
+    async def getChatCompletion(self, body: ChatCompletionCreateParamsNonStreaming) -> ChatCompletion:
+        pass
+
+    async def streamChatCompletion(self, params: ChatCompletionStreamParams, newMessages: AsyncGenerator[list[ChatCompletionMessageParam], None] = None) -> AsyncGenerator[ChatCompletion | ChatCompletionChunk, None]:
+        pass
+
+
+class ClusterForkInterface:
+    """Requests that the ScryptedDevice create a fork to"""
+
+    async def forkInterface(self, forkInterface: ObjectDetection, options: ClusterForkInterfaceOptions = None) -> ObjectDetection:
+        pass
+
+
+class CO2Sensor:
+
+    co2ppm: float
 
 class ColorSettingHsv:
     """ColorSettingHsv sets the color of a colored light using the HSV representation."""
@@ -1101,6 +1363,12 @@ class HumiditySetting:
         pass
 
 
+class ImageEmbedding:
+
+    async def getImageEmbedding(self, input: MediaObject) -> bytearray:
+        pass
+
+
 class Intercom:
     """Intercom devices can playback audio."""
 
@@ -1114,6 +1382,15 @@ class Intercom:
 class LauncherApplication:
 
     applicationInfo: LauncherApplicationInfo
+
+class LLMTools:
+
+    async def callLLMTool(self, toolCallId: str, name: str, parameters: Mapping[str, Any]) -> CallToolResult:
+        pass
+
+    async def getLLMTools(self) -> list[ChatCompletionFunctionTool]:
+        pass
+
 
 class Lock:
     """Lock controls devices that can lock or unlock entries. Often works in tandem with PasswordControl."""
@@ -1166,7 +1443,7 @@ class Microphone:
 class MixinProvider:
     """MixinProviders can add and intercept interfaces to other devices to add or augment their behavior."""
 
-    async def canMixin(self, type: ScryptedDeviceType, interfaces: list[str]) -> None | list[str]:
+    async def canMixin(self, type: str, interfaces: list[str]) -> None | list[str]:
         pass
 
     async def getMixin(self, mixinDevice: Any, mixinDeviceInterfaces: list[ScryptedInterface], mixinDeviceState: WritableDeviceState) -> Any:
@@ -1180,16 +1457,16 @@ class MotionSensor:
 
     motionDetected: bool
 
-class NOXSensor:
-
-    noxDensity: float
-
 class Notifier:
     """Notifier can be any endpoint that can receive messages, such as speakers, phone numbers, messaging clients, etc. The messages may optionally contain media."""
 
     async def sendNotification(self, title: str, options: NotifierOptions = None, media: str | MediaObject = None, icon: str | MediaObject = None) -> None:
         pass
 
+
+class NOXSensor:
+
+    noxDensity: float
 
 class OauthClient:
     """The OauthClient can be implemented to perform the browser based Oauth process from within a plugin."""
@@ -1234,16 +1511,14 @@ class ObjectDetector:
         pass
 
 
-class ObjectTracker:
-    """Given object detections with bounding boxes, return a similar list with tracker ids."""
-
-    async def trackObjects(self, detection: ObjectsDetected) -> ObjectsDetected:
-        pass
-
-
 class OccupancySensor:
 
     occupied: bool
+
+class Online:
+    """Online denotes whether the device is online or unresponsive. It may be unresponsive due to being unplugged, network error, etc."""
+
+    online: bool
 
 class OnOff:
     """OnOff is a basic binary switch."""
@@ -1255,19 +1530,6 @@ class OnOff:
     async def turnOn(self) -> None:
         pass
 
-
-class Online:
-    """Online denotes whether the device is online or unresponsive. It may be unresponsive due to being unplugged, network error, etc."""
-
-    online: bool
-
-class PM10Sensor:
-
-    pm10Density: float
-
-class PM25Sensor:
-
-    pm25Density: float
 
 class PanTiltZoom:
 
@@ -1299,6 +1561,14 @@ class Pause:
         pass
 
 
+class PM10Sensor:
+
+    pm10Density: float
+
+class PM25Sensor:
+
+    pm25Density: float
+
 class PositionSensor:
 
     position: Position
@@ -1306,6 +1576,12 @@ class PositionSensor:
 class PowerSensor:
 
     powerDetected: bool
+
+class PressButtons:
+
+    async def pressButton(self, button: str) -> None:
+        pass
+
 
 class Program:
 
@@ -1341,6 +1617,10 @@ class Refresh:
         pass
 
 
+class Resolution:
+
+    resolution: list[float]
+
 class Scene:
     """Scenes control multiple different devices into a given state."""
 
@@ -1356,7 +1636,7 @@ class Scene:
 
 class Scriptable:
 
-    async def eval(self, source: ScriptSource, variables: Any = None) -> Any:
+    async def evalScript(self, source: ScriptSource, variables: Any = None) -> Any:
         pass
 
     async def loadScripts(self) -> Any:
@@ -1377,12 +1657,12 @@ class ScryptedDevice:
     nativeId: str
     pluginId: str
     providedInterfaces: list[str]
-    providedName: ScryptedDeviceType
+    providedName: str
     providedRoom: str
-    providedType: ScryptedDeviceType
+    providedType: str
     providerId: str
     room: str
-    type: ScryptedDeviceType
+    type: str
     def listen(self, event: str | EventListenerOptions, callback: EventListener) -> EventListenerRegister:
         pass
 
@@ -1444,6 +1724,10 @@ class SecuritySystem:
         pass
 
 
+class Sensors:
+
+    sensors: Mapping[str, Sensor]
+
 class Settings:
     """Settings viewing and editing of device configurations that describe or modify behavior."""
 
@@ -1453,6 +1737,10 @@ class Settings:
     async def putSetting(self, key: str, value: SettingValue) -> None:
         pass
 
+
+class Sleep:
+
+    sleeping: bool
 
 class StartStop:
     """StartStop represents a device that can be started, stopped, and possibly paused and resumed. Typically vacuum cleaners or washers."""
@@ -1472,6 +1760,32 @@ class StreamService:
         pass
 
 
+class TamperSensor:
+
+    tampered: TamperState
+
+class TemperatureSetting:
+    """TemperatureSetting represents a thermostat device."""
+
+    temperatureSetting: TemperatureSettingStatus
+    async def setTemperature(self, command: TemperatureCommand) -> None:
+        pass
+
+
+class TextEmbedding:
+
+    async def getTextEmbedding(self, input: str) -> bytearray:
+        pass
+
+
+class Thermometer:
+
+    temperature: float  # Get the ambient temperature in Celsius.
+    temperatureUnit: TemperatureUnit  # Get the user facing unit of measurement for this thermometer, if any. Note that while this may be Fahrenheit, getTemperatureAmbient will return the temperature in Celsius.
+    async def setTemperatureUnit(self, temperatureUnit: TemperatureUnit) -> None:
+        pass
+
+
 class TTY:
     """TTY connection offered by a remote device that can be connected to by an interactive terminal interface.  Implementors should also implement StreamService to handle the actual data transfer."""
 
@@ -1485,33 +1799,9 @@ class TTYSettings:
         pass
 
 
-class TamperSensor:
-
-    tampered: TamperState
-
-class TemperatureSetting:
-    """TemperatureSetting represents a thermostat device."""
-
-    temperatureSetting: TemperatureSettingStatus
-    async def setTemperature(self, command: TemperatureCommand) -> None:
-        pass
-
-
-class Thermometer:
-
-    temperature: float  # Get the ambient temperature in Celsius.
-    temperatureUnit: TemperatureUnit  # Get the user facing unit of measurement for this thermometer, if any. Note that while this may be Fahrenheit, getTemperatureAmbient will return the temperature in Celsius.
-    async def setTemperatureUnit(self, temperatureUnit: TemperatureUnit) -> None:
-        pass
-
-
 class UltravioletSensor:
 
     ultraviolet: float
-
-class VOCSensor:
-
-    vocDensity: float
 
 class VideoCamera:
     """VideoCamera devices can capture video streams."""
@@ -1525,7 +1815,7 @@ class VideoCamera:
 
 class VideoCameraConfiguration:
 
-    async def setVideoStreamOptions(self, options: MediaStreamOptions) -> None:
+    async def setVideoStreamOptions(self, options: MediaStreamOptions) -> MediaStreamConfiguration:
         pass
 
 
@@ -1543,10 +1833,10 @@ class VideoClips:
     async def getVideoClip(self, videoId: str) -> MediaObject:
         pass
 
-    async def getVideoClipThumbnail(self, thumbnailId: str, options: VideoClipThumbnailOptions = None) -> MediaObject:
+    async def getVideoClips(self, options: VideoClipOptions = None) -> list[VideoClip]:
         pass
 
-    async def getVideoClips(self, options: VideoClipOptions = None) -> list[VideoClip]:
+    async def getVideoClipThumbnail(self, thumbnailId: str, options: VideoClipThumbnailOptions = None) -> MediaObject:
         pass
 
     async def removeVideoClips(self, videoClipIds: list[str]) -> None:
@@ -1583,6 +1873,19 @@ class VideoRecorderManagement:
     async def setRecordingActive(self, recordingActive: bool) -> None:
         pass
 
+
+class VideoTextOverlays:
+
+    async def getVideoTextOverlays(self) -> Mapping[str, VideoTextOverlay]:
+        pass
+
+    async def setVideoTextOverlay(self, id: str, value: VideoTextOverlay) -> None:
+        pass
+
+
+class VOCSensor:
+
+    vocDensity: float
 
 class Logger:
     """Logger is exposed via log.* to allow writing to the Scrypted log."""
@@ -1673,9 +1976,6 @@ class SystemManager:
     def getDeviceByName(self, name: str) -> ScryptedDevice:
         pass
 
-    def getDeviceState(self, id: str) -> Any:
-        pass
-
     def getSystemState(self) -> Any:
         pass
 
@@ -1716,6 +2016,9 @@ class MediaManager:
         pass
 
     async def createMediaObjectFromUrl(self, data: str, options: Any = None) -> Union[MediaObject, Any]:
+        pass
+
+    async def ensureTrusted(self, mediaObject: MediaObject) -> MediaObject:
         pass
 
     async def getFFmpegPath(self) -> str:
@@ -1765,6 +2068,21 @@ class EndpointManager:
         pass
 
 
+class ClusterManager:
+
+    def getClusterAddress(self) -> str:
+        pass
+
+    def getClusterMode(self) -> Any | Any:
+        pass
+
+    def getClusterWorkerId(self) -> str:
+        pass
+
+    async def getClusterWorkers(self) -> Mapping[str, ClusterWorker]:
+        pass
+
+
 class ScryptedInterfaceProperty(str, Enum):
     id = "id"
     info = "info"
@@ -1786,6 +2104,8 @@ class ScryptedInterfaceProperty(str, Enum):
     colorTemperature = "colorTemperature"
     rgb = "rgb"
     hsv = "hsv"
+    buttons = "buttons"
+    sensors = "sensors"
     running = "running"
     paused = "paused"
     docked = "docked"
@@ -1793,6 +2113,7 @@ class ScryptedInterfaceProperty(str, Enum):
     temperature = "temperature"
     temperatureUnit = "temperatureUnit"
     humidity = "humidity"
+    resolution = "resolution"
     audioVolumes = "audioVolumes"
     recordingActive = "recordingActive"
     ptzCapabilities = "ptzCapabilities"
@@ -1806,6 +2127,7 @@ class ScryptedInterfaceProperty(str, Enum):
     converters = "converters"
     binaryState = "binaryState"
     tampered = "tampered"
+    sleeping = "sleeping"
     powerDetected = "powerDetected"
     audioDetected = "audioDetected"
     motionDetected = "motionDetected"
@@ -1828,6 +2150,7 @@ class ScryptedInterfaceProperty(str, Enum):
     humiditySetting = "humiditySetting"
     fan = "fan"
     applicationInfo = "applicationInfo"
+    chatCompletionCapabilities = "chatCompletionCapabilities"
     systemDevice = "systemDevice"
 
 class ScryptedInterfaceMethods(str, Enum):
@@ -1846,6 +2169,7 @@ class ScryptedInterfaceMethods(str, Enum):
     setColorTemperature = "setColorTemperature"
     setRgb = "setRgb"
     setHsv = "setHsv"
+    pressButton = "pressButton"
     sendNotification = "sendNotification"
     start = "start"
     stop = "stop"
@@ -1864,6 +2188,8 @@ class ScryptedInterfaceMethods(str, Enum):
     getVideoStreamOptions = "getVideoStreamOptions"
     getPrivacyMasks = "getPrivacyMasks"
     setPrivacyMasks = "setPrivacyMasks"
+    getVideoTextOverlays = "getVideoTextOverlays"
+    setVideoTextOverlay = "setVideoTextOverlay"
     getRecordingStream = "getRecordingStream"
     getRecordingStreamCurrentTime = "getRecordingStreamCurrentTime"
     getRecordingStreamOptions = "getRecordingStreamOptions"
@@ -1873,8 +2199,8 @@ class ScryptedInterfaceMethods(str, Enum):
     ptzCommand = "ptzCommand"
     getRecordedEvents = "getRecordedEvents"
     getVideoClip = "getVideoClip"
-    getVideoClipThumbnail = "getVideoClipThumbnail"
     getVideoClips = "getVideoClips"
+    getVideoClipThumbnail = "getVideoClipThumbnail"
     removeVideoClips = "removeVideoClips"
     setVideoStreamOptions = "setVideoStreamOptions"
     startIntercom = "startIntercom"
@@ -1920,10 +2246,10 @@ class ScryptedInterfaceMethods(str, Enum):
     onConnection = "onConnection"
     onPush = "onPush"
     run = "run"
-    eval = "eval"
+    evalScript = "evalScript"
     loadScripts = "loadScripts"
     saveScript = "saveScript"
-    trackObjects = "trackObjects"
+    forkInterface = "forkInterface"
     getDetectionInput = "getDetectionInput"
     getObjectTypes = "getObjectTypes"
     detectObjects = "detectObjects"
@@ -1937,6 +2263,12 @@ class ScryptedInterfaceMethods(str, Enum):
     generateVideoFrames = "generateVideoFrames"
     connectStream = "connectStream"
     getTTYSettings = "getTTYSettings"
+    getChatCompletion = "getChatCompletion"
+    streamChatCompletion = "streamChatCompletion"
+    getTextEmbedding = "getTextEmbedding"
+    getImageEmbedding = "getImageEmbedding"
+    callLLMTool = "callLLMTool"
+    getLLMTools = "getLLMTools"
 
 class DeviceState:
 
@@ -2004,11 +2336,11 @@ class DeviceState:
         self.setScryptedProperty("providedInterfaces", value)
 
     @property
-    def providedName(self) -> ScryptedDeviceType:
+    def providedName(self) -> str:
         return self.getScryptedProperty("providedName")
 
     @providedName.setter
-    def providedName(self, value: ScryptedDeviceType):
+    def providedName(self, value: str):
         self.setScryptedProperty("providedName", value)
 
     @property
@@ -2020,11 +2352,11 @@ class DeviceState:
         self.setScryptedProperty("providedRoom", value)
 
     @property
-    def providedType(self) -> ScryptedDeviceType:
+    def providedType(self) -> str:
         return self.getScryptedProperty("providedType")
 
     @providedType.setter
-    def providedType(self, value: ScryptedDeviceType):
+    def providedType(self, value: str):
         self.setScryptedProperty("providedType", value)
 
     @property
@@ -2044,11 +2376,11 @@ class DeviceState:
         self.setScryptedProperty("room", value)
 
     @property
-    def type(self) -> ScryptedDeviceType:
+    def type(self) -> str:
         return self.getScryptedProperty("type")
 
     @type.setter
-    def type(self, value: ScryptedDeviceType):
+    def type(self, value: str):
         self.setScryptedProperty("type", value)
 
     @property
@@ -2098,6 +2430,22 @@ class DeviceState:
     @hsv.setter
     def hsv(self, value: ColorHsv):
         self.setScryptedProperty("hsv", value)
+
+    @property
+    def buttons(self) -> list[str]:
+        return self.getScryptedProperty("buttons")
+
+    @buttons.setter
+    def buttons(self, value: list[str]):
+        self.setScryptedProperty("buttons", value)
+
+    @property
+    def sensors(self) -> Mapping[str, Sensor]:
+        return self.getScryptedProperty("sensors")
+
+    @sensors.setter
+    def sensors(self, value: Mapping[str, Sensor]):
+        self.setScryptedProperty("sensors", value)
 
     @property
     def running(self) -> bool:
@@ -2154,6 +2502,14 @@ class DeviceState:
     @humidity.setter
     def humidity(self, value: float):
         self.setScryptedProperty("humidity", value)
+
+    @property
+    def resolution(self) -> list[float]:
+        return self.getScryptedProperty("resolution")
+
+    @resolution.setter
+    def resolution(self, value: list[float]):
+        self.setScryptedProperty("resolution", value)
 
     @property
     def audioVolumes(self) -> AudioVolumes:
@@ -2258,6 +2614,14 @@ class DeviceState:
     @tampered.setter
     def tampered(self, value: TamperState):
         self.setScryptedProperty("tampered", value)
+
+    @property
+    def sleeping(self) -> bool:
+        return self.getScryptedProperty("sleeping")
+
+    @sleeping.setter
+    def sleeping(self, value: bool):
+        self.setScryptedProperty("sleeping", value)
 
     @property
     def powerDetected(self) -> bool:
@@ -2436,6 +2800,14 @@ class DeviceState:
         self.setScryptedProperty("applicationInfo", value)
 
     @property
+    def chatCompletionCapabilities(self) -> ChatCompletionCapabilities:
+        return self.getScryptedProperty("chatCompletionCapabilities")
+
+    @chatCompletionCapabilities.setter
+    def chatCompletionCapabilities(self, value: ChatCompletionCapabilities):
+        self.setScryptedProperty("chatCompletionCapabilities", value)
+
+    @property
     def systemDevice(self) -> ScryptedSystemDeviceInfo:
         return self.getScryptedProperty("systemDevice")
 
@@ -2533,6 +2905,27 @@ ScryptedInterfaceDescriptors = {
       "hsv"
     ]
   },
+  "Buttons": {
+    "name": "Buttons",
+    "methods": [],
+    "properties": [
+      "buttons"
+    ]
+  },
+  "PressButtons": {
+    "name": "PressButtons",
+    "methods": [
+      "pressButton"
+    ],
+    "properties": []
+  },
+  "Sensors": {
+    "name": "Sensors",
+    "methods": [],
+    "properties": [
+      "sensors"
+    ]
+  },
   "Notifier": {
     "name": "Notifier",
     "methods": [
@@ -2603,6 +2996,13 @@ ScryptedInterfaceDescriptors = {
     ],
     "properties": []
   },
+  "Resolution": {
+    "name": "Resolution",
+    "methods": [],
+    "properties": [
+      "resolution"
+    ]
+  },
   "Microphone": {
     "name": "Microphone",
     "methods": [
@@ -2640,6 +3040,14 @@ ScryptedInterfaceDescriptors = {
     "methods": [
       "getPrivacyMasks",
       "setPrivacyMasks"
+    ],
+    "properties": []
+  },
+  "VideoTextOverlays": {
+    "name": "VideoTextOverlays",
+    "methods": [
+      "getVideoTextOverlays",
+      "setVideoTextOverlay"
     ],
     "properties": []
   },
@@ -2683,8 +3091,8 @@ ScryptedInterfaceDescriptors = {
     "name": "VideoClips",
     "methods": [
       "getVideoClip",
-      "getVideoClipThumbnail",
       "getVideoClips",
+      "getVideoClipThumbnail",
       "removeVideoClips"
     ],
     "properties": []
@@ -2857,6 +3265,13 @@ ScryptedInterfaceDescriptors = {
     "methods": [],
     "properties": [
       "tampered"
+    ]
+  },
+  "Sleep": {
+    "name": "Sleep",
+    "methods": [],
+    "properties": [
+      "sleeping"
     ]
   },
   "PowerSensor": {
@@ -3046,16 +3461,16 @@ ScryptedInterfaceDescriptors = {
   "Scriptable": {
     "name": "Scriptable",
     "methods": [
-      "eval",
+      "evalScript",
       "loadScripts",
       "saveScript"
     ],
     "properties": []
   },
-  "ObjectTracker": {
-    "name": "ObjectTracker",
+  "ClusterForkInterface": {
+    "name": "ClusterForkInterface",
     "methods": [
-      "trackObjects"
+      "forkInterface"
     ],
     "properties": []
   },
@@ -3158,6 +3573,38 @@ ScryptedInterfaceDescriptors = {
     ],
     "properties": []
   },
+  "ChatCompletion": {
+    "name": "ChatCompletion",
+    "methods": [
+      "getChatCompletion",
+      "streamChatCompletion"
+    ],
+    "properties": [
+      "chatCompletionCapabilities"
+    ]
+  },
+  "TextEmbedding": {
+    "name": "TextEmbedding",
+    "methods": [
+      "getTextEmbedding"
+    ],
+    "properties": []
+  },
+  "ImageEmbedding": {
+    "name": "ImageEmbedding",
+    "methods": [
+      "getImageEmbedding"
+    ],
+    "properties": []
+  },
+  "LLMTools": {
+    "name": "LLMTools",
+    "methods": [
+      "callLLMTool",
+      "getLLMTools"
+    ],
+    "properties": []
+  },
   "ScryptedSystemDevice": {
     "name": "ScryptedSystemDevice",
     "methods": [],
@@ -3187,23 +3634,16 @@ class EventListenerRegister:
 class HttpResponse:
     """Response object provided by the HttpRequestHandler."""
 
-    def send(self, body: str) -> None:
+    def send(self, body: str, options: HttpResponseOptions = None) -> None:
         pass
 
-    def sendFile(self, path: str) -> None:
+    def sendFile(self, path: str, options: HttpResponseOptions = None) -> None:
         pass
 
-    def sendSocket(self, socket: Any, options: HttpResponseOptions) -> None:
+    def sendSocket(self, socket: Any, options: HttpResponseOptions = None) -> None:
         pass
 
-
-class VideoFrame:
-
-    __json_copy_serialize_children: Any
-    image: Union[Image, MediaObject]
-    queued: float
-    timestamp: float
-    async def flush(self, count: float = None) -> None:
+    def sendStream(self, stream: AsyncGenerator[bytearray, None], options: HttpResponseOptions = None) -> None:
         pass
 
 
@@ -3216,7 +3656,8 @@ class WritableDeviceState:
 
 class Image:
 
-    format: ImageFormat  # The in raw memory format of this image. Operations of this image may only safely request this format, or a compressed format such as jpg.
+    ffmpegFormats: bool
+    format: str  # The in raw memory format of this image. Operations of this image may only safely request this format, or a compressed format such as jpg.
     height: float
     width: float
     async def close(self) -> None:

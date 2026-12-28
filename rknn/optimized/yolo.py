@@ -8,7 +8,7 @@ from common.softmax import softmax
 OBJ_THRESH = 0.25
 NMS_THRESH = 0.45
 
-IMG_SIZE = (960, 544)  # (width, height), YOLO11n 16:9 static shape
+IMG_SIZE = (640, 640)  # (width, height), such as (1280, 736)
 
 CLASSES = ("person", "bicycle", "car","motorbike ","aeroplane ","bus ","train","truck ","boat","traffic light",
            "fire hydrant","stop sign ","parking meter","bench","bird","cat","dog ","horse ","sheep","cow","elephant",
